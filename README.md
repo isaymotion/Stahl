@@ -98,6 +98,6 @@ sw.js                   Offline cache
 
 ## Attribution
 
-App created by Isabella Navarro, MD. Latest version November 2026. isaymotion@gmail.com
+App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
 
 An independent study aid built from *Stahl's Essential Psychopharmacology*, 5th edition. Not affiliated with or endorsed by the author or publisher. Study content is written in the app's own words with page references; no figures or passages from the book are reproduced. Always confirm doses and prescribing details against current product labeling.

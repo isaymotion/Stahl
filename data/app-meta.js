@@ -3,9 +3,9 @@ window.APP_META = {
   name: 'Stahl Study Companion',
   short: 'Stahl',
   tagline: 'Essential Psychopharmacology companion',
-  version: '34.0.0',
+  version: '34.1.0',
   repo: 'Stahl',
-  attribution: 'App created by Isabella Navarro, MD. Latest version November 2026. isaymotion@gmail.com'
+  attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
 
 /* Other isaymotion apps, listed as the last group ("Other apps") in the menu. External links only:

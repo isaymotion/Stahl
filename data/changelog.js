@@ -9,6 +9,14 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    "version": "34.1.0",
+    "date": "2026-12-06",
+    "title": "Full screen from the sidebar button",
+    "items": [
+      { "type": "feature", "text": "On iPad and computers the sidebar button now has a third step: press it once to hide the sidebar, again for full screen (top bar, sidebar, chapter contents and bottom tabs all hidden), and the floating button in the same corner, or Esc, brings everything back. On iPad held upright the button goes straight to full screen. Your place on the page stays put each time." }
+    ]
+  },
+  {
     "version": "34.0.0",
     "date": "2026-11-12",
     "title": "Diagrams: agonist slider, occupancy meter, dopamine pathways and receptor ring",
