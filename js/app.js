@@ -672,6 +672,55 @@
   ['mousemove', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, wakeExit, { passive: true }); });
   if (wideNav.addEventListener) wideNav.addEventListener('change', labelCollapse); else if (wideNav.addListener) wideNav.addListener(labelCollapse);
   labelCollapse();
+  function chapterSteps() {   // this app's ‹ › chapter links (.chnav at the top of a chapter page)
+    var out = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#main .chnav a.chnav__btn'), function (a) {
+      var sr = a.querySelector('.sr-only'), k = sr && /^prev/i.test(sr.textContent.trim()) ? 'prev' : 'next';
+      if (!out[k]) out[k] = { href: a.getAttribute('href'), title: a.getAttribute('title') || '' };
+    });
+    return out;
+  }
+  /* ---------- Previous / next chapter while in full screen ----------
+     The chapter's own ‹ › links scroll away with the page, so full screen adds two small round buttons
+     beside the exit button that follow the page's links. [ and ] do the same from a keyboard. */
+  var focusSteps = document.createElement('div');
+  focusSteps.className = 'focus-steps'; focusSteps.hidden = true;
+  focusSteps.innerHTML =
+    '<button type="button" class="focus-exit focus-step" data-step="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<button type="button" class="focus-exit focus-step" data-step="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  document.body.appendChild(focusSteps);
+  function paintSteps() {
+    var s = chapterSteps(), any = false;
+    ['prev', 'next'].forEach(function (k) {
+      var b = focusSteps.querySelector('[data-step="' + k + '"]'), a = s[k];
+      b.hidden = !a;
+      if (a) {
+        any = true;
+        var label = t(k === 'prev' ? 'chapter.prev' : 'chapter.next') + (a.title ? ': ' + a.title : '');
+        b.setAttribute('aria-label', label); b.setAttribute('title', label + (k === 'prev' ? ' ([)' : ' (])'));
+      }
+    });
+    focusSteps.hidden = !inFocus() || focusExit.hidden || !any;
+    focusSteps.classList.toggle('is-idle', focusExit.classList.contains('is-idle'));
+  }
+  function goStep(k) {
+    var a = chapterSteps()[k];
+    if (a && a.href) location.hash = a.href.replace(/^#/, '');
+  }
+  focusSteps.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-step]'); if (b) goStep(b.getAttribute('data-step'));
+  });
+  if (window.MutationObserver) new MutationObserver(paintSteps).observe(focusExit, { attributes: true, attributeFilter: ['hidden', 'class'] });
+  window.addEventListener('hashchange', function () { setTimeout(paintSteps, 350); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    var tg = e.target, tag = tg && tg.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tg && tg.isContentEditable)) return;
+    var a = chapterSteps()[e.key === '[' ? 'prev' : 'next'];
+    if (!a) return;
+    e.preventDefault(); goStep(e.key === '[' ? 'prev' : 'next');
+  });
+
   /* Keyboard: Ctrl/Cmd+\ presses the sidebar button (shown -> hidden -> full screen -> shown);
      "/" jumps to the search box from anywhere that is not a text field. */
   document.addEventListener('keydown', function (e) {

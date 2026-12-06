@@ -2048,3 +2048,10 @@ html.focus-mode body { padding-top: env(safe-area-inset-top, 0px); }
 .nav-recent__clear { border: 0; background: none; padding: 4px 6px; margin: -4px -6px -4px 0; border-radius: 6px; cursor: pointer; color: var(--ink-3); font: 600 .72rem/1 var(--sans); letter-spacing: 0; text-transform: none; }
 .nav-recent__clear:hover { color: var(--ink); background: var(--tint); }
 .nav-recent .nav-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Previous / next chapter buttons beside the exit button in full screen */
+.focus-steps { position: fixed; z-index: 200; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(68px + env(safe-area-inset-right, 0px)); display: flex; gap: 8px; }
+.focus-steps[hidden], .focus-steps .focus-step[hidden] { display: none; }
+.focus-steps .focus-step { position: static; }
+.focus-steps.is-idle .focus-step { opacity: .28; }
+.focus-steps .focus-step:hover, .focus-steps .focus-step:focus-visible { opacity: 1; }

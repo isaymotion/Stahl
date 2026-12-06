@@ -9,6 +9,14 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    "version": "34.3.0",
+    "date": "2026-12-06",
+    "title": "Change chapters in full screen",
+    "items": [
+      { "type": "feature", "text": "In full screen, round ‹ › buttons beside the exit button take you to the previous or next chapter without leaving full screen. On a keyboard, [ and ] do the same." }
+    ]
+  },
+  {
     "version": "34.2.0",
     "date": "2026-12-06",
     "title": "Easier getting around",
