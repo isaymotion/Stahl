@@ -999,7 +999,7 @@ body { padding-bottom: 0; }
 /* ---------- bottom tab bar (phones and tablets) ---------- */
 .tabbar { display: none; }
 
-@media (max-width: 1099px) {
+@media (max-width: 999px) {
   .menu-btn { display: grid; }
   .collapse-btn { display: none; }
   .sidenav, .nav-collapsed .sidenav {
@@ -1310,7 +1310,7 @@ a.ref-chip:hover { background: color-mix(in srgb, var(--m-clin) 12%, transparent
 }
 .pbar--unk { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.55) 0 5px, transparent 5px 10px); opacity: .55; }
 .bloom .spectrum { grid-auto-rows: 1fr; }
-@media (min-width: 1100px) and (max-width: 1299px) {
+@media (min-width: 1000px) and (max-width: 1299px) {
   html:not(.nav-collapsed) .guide { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 22px; }
   html:not(.nav-collapsed) .guide .toc { display: none; }
   html:not(.nav-collapsed) .toc-mobile { display: block; position: sticky; top: var(--top); z-index: 10; background: var(--paper); padding: 10px 0; margin-bottom: 8px; }
@@ -2011,7 +2011,7 @@ a.ref-chip:hover { background: color-mix(in srgb, var(--m-clin) 12%, transparent
 /* ---------- Full screen: third press of the sidebar button (iPad and desktop) ----------
    html.focus-mode hides every navigation bar so the page fills the screen; .focus-exit brings them back.
    html.nav-collapsed is also set while in full screen, so the "sidebar hidden" layouts apply. */
-@media (min-width: 721px) and (max-width: 1099px) { .collapse-btn { display: grid; } }   /* iPad portrait: button goes straight to full screen */
+@media (min-width: 721px) and (max-width: 999px) { .collapse-btn { display: grid; } }   /* iPad portrait: button goes straight to full screen */
 html.focus-mode .topbar,
 html.focus-mode .sidenav,
 html.focus-mode .nav-backdrop,
@@ -2021,10 +2021,16 @@ html.focus-mode .guide > .toc,
 html.focus-mode .guide-side { display: none !important; }
 html.focus-mode .guide,
 html.focus-mode .guide-grid { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
+html.focus-mode { --wrap: none; --measure: none; }   /* full screen: the page uses the whole width */
+html.focus-mode .lib-main, html.focus-mode .drug-page, html.focus-mode .narrow, html.focus-mode #stage,
+html.focus-mode .sessrow, html.focus-mode .meter, html.focus-mode .g-block.timeline, html.focus-mode .bm-list,
+html.focus-mode .upd-list, html.focus-mode .teach-list, html.focus-mode .page__head, html.focus-mode .guide-main,
+html.focus-mode .lib-grid { max-width: none; }
+html.focus-mode .guide-grid { justify-items: stretch !important; }
 html.focus-mode .site-foot { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 html.focus-mode body { padding-top: env(safe-area-inset-top, 0px); }
 .focus-exit {
-  position: fixed; z-index: 200; top: calc(12px + env(safe-area-inset-top, 0px)); left: calc(12px + env(safe-area-inset-left, 0px));
+  position: fixed; z-index: 200; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(14px + env(safe-area-inset-right, 0px));
   width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
   border: 1px solid rgba(255,255,255,.22); background: var(--night, #1d2433); color: var(--night-ink, #fff);
   box-shadow: 0 6px 20px -6px rgba(0,0,0,.45); opacity: .92; transition: opacity .3s;
@@ -2036,3 +2042,9 @@ html.focus-mode body { padding-top: env(safe-area-inset-top, 0px); }
 .focus-exit:focus-visible { outline: 3px solid var(--focus, #8EC2FF); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .focus-exit { transition: none; } }
 @media print { .focus-exit { display: none !important; } }
+
+/* ---------- Recently opened (top of the sidebar) ---------- */
+.nav-recent__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nav-recent__clear { border: 0; background: none; padding: 4px 6px; margin: -4px -6px -4px 0; border-radius: 6px; cursor: pointer; color: var(--ink-3); font: 600 .72rem/1 var(--sans); letter-spacing: 0; text-transform: none; }
+.nav-recent__clear:hover { color: var(--ink); background: var(--tint); }
+.nav-recent .nav-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

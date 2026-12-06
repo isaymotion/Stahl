@@ -544,7 +544,7 @@
   /* drawer (phones and tablets) and collapsible sidebar (wide screens) */
   var sidenav = document.getElementById('sidenav'), backdrop = document.getElementById('nav-backdrop');
   var menuBtn = document.getElementById('menu-btn'), tabCh = document.getElementById('tab-chapters');
-  function isDrawerMode() { return window.matchMedia('(max-width: 1099px)').matches; }
+  function isDrawerMode() { return window.matchMedia('(max-width: 999px)').matches; }
   function openDrawer(focusChapters) {
     if (!isDrawerMode()) return;
     document.body.classList.add('drawer-open');
@@ -567,15 +567,15 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) { closeDrawer(); if (menuBtn) menuBtn.focus(); } });
   sidenav.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href') === location.hash) closeDrawer(); });
   /* ---------- Sidebar button: three views on iPad and desktop ----------
-     Wide screens (sidebar docked, 1100px and up): sidebar shown -> sidebar hidden -> full screen -> shown.
-     iPad portrait (721-1099px, where the sidebar is a drawer): normal -> full screen -> normal.
+     Wide screens (sidebar docked, 1000px and up): sidebar shown -> sidebar hidden -> full screen -> shown.
+     iPad portrait (721-999px, where the sidebar is a drawer): normal -> full screen -> normal.
      Full screen hides the top bar, sidebar, bottom tabs and chapter contents rail so only the page shows.
-     A small floating button in the same spot as the sidebar button (or Esc) brings everything back, so
-     tapping one spot cycles through all three. Full screen is never remembered across reloads: the app
+     A small floating button in the top-right corner (or Esc) brings everything back, out of the way of
+     the page's own buttons. Full screen is never remembered across reloads: the app
      always opens with its navigation in place. */
   var viewRoot = document.documentElement;
   var collapseBtn = document.getElementById('collapse-btn');
-  var wideNav = window.matchMedia('(min-width: 1100px)');
+  var wideNav = window.matchMedia('(min-width: 1000px)');
   var ICON_PANEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 5v14" stroke="currentColor" stroke-width="2"/></svg>';
   var ICON_EXPAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var ICON_SHRINK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -640,8 +640,6 @@
       if (v === 'focus') {
         if (document.body.classList.contains('drawer-open') && typeof closeDrawer === 'function') closeDrawer();
         collapsedBeforeFocus = viewRoot.classList.contains('nav-collapsed');
-        var r = collapseBtn.getBoundingClientRect();
-        if (r.width) { focusExit.style.left = Math.round(r.left) + 'px'; focusExit.style.top = Math.round(r.top) + 'px'; }
         viewRoot.classList.add('focus-mode', 'nav-collapsed');
         focusExit.hidden = false;
       } else {
@@ -674,6 +672,79 @@
   ['mousemove', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, wakeExit, { passive: true }); });
   if (wideNav.addEventListener) wideNav.addEventListener('change', labelCollapse); else if (wideNav.addListener) wideNav.addListener(labelCollapse);
   labelCollapse();
+  /* Keyboard: Ctrl/Cmd+\ presses the sidebar button (shown -> hidden -> full screen -> shown);
+     "/" jumps to the search box from anywhere that is not a text field. */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '\\' && (e.ctrlKey || e.metaKey) && !e.altKey) {
+      if (inFocus()) { e.preventDefault(); exitFocus(); return; }
+      if (collapseBtn.offsetParent !== null) { e.preventDefault(); collapseBtn.click(); }
+      return;
+    }
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    var tg = e.target, tag = tg && tg.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tg && tg.isContentEditable)) return;
+    var q = document.getElementById('q');
+    if (!q) return;
+    e.preventDefault();
+    if (inFocus()) exitFocus();
+    if (document.body.classList.contains('drawer-open') && typeof closeDrawer === 'function') closeDrawer();
+    q.focus(); if (q.select) q.select();
+  });
+
+  /* ---------- Recently opened: the last pages you visited, at the top of the sidebar ----------
+     Kept on this device only (backup includes it). Home and search pages are not listed; a chapter
+     section link is stored as its chapter page so one chapter appears once. */
+  var RECENT_MAX = 6, recentTimer = null;
+  function recentKey(h) {
+    h = String(h || '').split('?')[0].replace(/\/[^\/]*--\d+$/, '');
+    return h;
+  }
+  function recentSkip(h) { return !h || h === '#' || h === '#/' || /^#\/(home|search)(\/|$)/.test(h); }
+  function recentEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function recordRecent() {
+    var h = recentKey(location.hash);
+    if (recentSkip(h)) return;
+    var head = null;   // first heading that is actually on screen (some apps keep hidden views in the page)
+    Array.prototype.some.call(document.querySelectorAll('#main h1'), function (x) { if (x.getClientRects().length) { head = x; return true; } return false; });
+    var title = head ? head.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (!title) title = document.title.replace(/\s+[\u2014\u2013|]\s+[^\u2014\u2013|]+$/, '');   // drop the ' — App name' ending
+    title = title.replace(/^Chapter (\d+):\s*/, 'Ch $1 \u00b7 ').slice(0, 90);
+    var list = store.get('recentPages', []);
+    if (!Array.isArray(list)) list = [];
+    list = list.filter(function (x) { return x && x.h !== h; });
+    list.unshift({ h: h, t: title });
+    store.set('recentPages', list.slice(0, RECENT_MAX));
+    paintRecent();
+  }
+  function paintRecent() {
+    var body = document.getElementById('sidenav-body');
+    if (!body) return;
+    var here = recentKey(location.hash);
+    var list = (store.get('recentPages', []) || []).filter(function (x) { return x && x.h && x.h !== here; }).slice(0, 5);
+    var box = body.querySelector('.nav-recent');
+    if (!list.length) { if (box) box.remove(); return; }
+    var clock = '<svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    var html = '<div class="nav-label nav-recent__head"><span>' + recentEsc(t('recent.title')) + '</span>' +
+      '<button type="button" class="nav-recent__clear">' + recentEsc(t('recent.clear')) + '</button></div><ul>' +
+      list.map(function (x) { return '<li><a class="nav-item" href="' + recentEsc(x.h) + '">' + clock + '<span>' + recentEsc(x.t) + '</span></a></li>'; }).join('') + '</ul>';
+    if (!box) { box = document.createElement('div'); box.className = 'nav-group nav-recent'; }
+    box.innerHTML = html;
+    if (body.firstChild !== box) body.insertBefore(box, body.firstChild);
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.nav-recent__clear')) return;
+    store.set('recentPages', []); paintRecent();
+  });
+  /* The menu is rebuilt on every page and language change; put the list back each time. */
+  if (window.MutationObserver && document.getElementById('sidenav-body')) {
+    new MutationObserver(function () {
+      var body = document.getElementById('sidenav-body');
+      if (body && !body.querySelector('.nav-recent') && (store.get('recentPages', []) || []).length) paintRecent();
+    }).observe(document.getElementById('sidenav-body'), { childList: true });
+  }
+  function queueRecent() { clearTimeout(recentTimer); recentTimer = setTimeout(recordRecent, 400); }
+  window.addEventListener('hashchange', queueRecent);
+  queueRecent();
 
   /* ---------- home ---------- */
   function branchSVG(n) {
