@@ -9,6 +9,14 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    version: '34.4.0',
+    date: '2026-12-15',
+    title: 'Colour themes',
+    items: [
+      { type: 'feature', text: "Colour themes: tap Aa to pick one of 12 colours for the app — App colour, Pocket LCD, 8-bit Red, Indigo, Pastel, Sepia, High contrast, OLED black, Ube, Mango, Jeepney and Manila Bay sunset. Each works in light and dark mode (Pocket LCD is light only, OLED black is dark only). Your choice is saved on this device and in backups, and is also in About › Settings." }
+    ]
+  },
+  {
     "version": "34.3.0",
     "date": "2026-12-06",
     "title": "Change chapters in full screen",
