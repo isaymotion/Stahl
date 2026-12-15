@@ -349,6 +349,7 @@
         return;
       case 'search': var q = p.slice(1).join('/'); qInput.value = q; return renderSearch(q);
       case 'library': return renderLibrary();
+      case 'chapters': return renderHome('chapters');
       case 'drugs': return p[1] ? renderDrug(p[1]) : renderDrugs();
       case 'nt': return p[1] ? renderNT(p[1]) : renderNTs();
       case 'targets': return p[1] ? renderTarget(p[1]) : renderTargets();
@@ -499,6 +500,10 @@
         return '<li><a class="nav-item" href="' + esc(a.href) + '" target="_blank" rel="noopener">' + navIcon('external') + '<span>' + esc(a.name) + '</span><span class="sr-only"> ' + esc(t('nav.newTab')) + '</span></a></li>';
       }).join('') + '</ul></div>';
     }
+    html += '<div class="nav-group nav-group--more"><ul>' +
+      '<li><button type="button" class="nav-item" data-more="display"><span class="nav-item__aa" aria-hidden="true">A<small>A</small></span><span>' + esc(t('more.display')) + '</span></button></li>' +
+      '<li><button type="button" class="nav-item" data-more="backup"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(t('more.backup')) + '</span></button></li>' +
+      '</ul></div>';
     body.innerHTML = html;
     markNav();
     updateNavBadges();
@@ -565,6 +570,13 @@
   document.getElementById('nav-close').addEventListener('click', function () { closeDrawer(); if (menuBtn) menuBtn.focus(); });
   backdrop.addEventListener('click', closeDrawer);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('drawer-open')) { closeDrawer(); if (menuBtn) menuBtn.focus(); } });
+  sidenav.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-more]');
+    if (!m) return;
+    closeDrawer();
+    if (m.getAttribute('data-more') === 'display' && window.openDisplayPanel) window.openDisplayPanel();
+    if (m.getAttribute('data-more') === 'backup') { var bk = document.getElementById('backup'); if (bk) bk.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
   sidenav.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.getAttribute('href') === location.hash) closeDrawer(); });
   /* ---------- Sidebar button: three views on iPad and desktop ----------
      Wide screens (sidebar docked, 1000px and up): sidebar shown -> sidebar hidden -> full screen -> shown.
@@ -881,7 +893,7 @@
       '<button type="button" class="btn btn--small" id="ios-hint-ok">' + esc(t('ios.dismiss')) + '</button></div></div>';
   }
 
-  function renderHome() {
+  function renderHome(page) {
     var chs = allChapters();
     var last = store.get('last', null);
     var lastCh = last && chapter(last.ch);
@@ -945,18 +957,8 @@
         '</a></li>';
     }).join('');
 
-    var html =
-      '<section class="hero"><div class="wrap hero__grid">' +
-        '<div><p class="hero__kicker">Essential Psychopharmacology, 5th edition</p><h1>Stahl, one chapter at a time</h1>' +
-        '<p class="hero__lede">Study guides, high-yield summaries, flashcards, board-style questions and linked drug, neurotransmitter and receptor databases for psychiatry residents, built chapter by chapter from Stahl’s Essential Psychopharmacology.</p>' +
-        '<div class="hero__actions">' + cont + '<a class="btn" href="#/library">Open the reference library</a></div></div>' +
-        '<nav class="bloom" aria-label="Study modes for Chapter ' + focus.number + '">' +
-          '<p class="bloom__for">Chapter ' + focus.number + ': <a href="#/c/' + focus.id + '/guide">' + esc(focus.short || focus.title) + '</a></p>' +
-          '<div class="bloom__art">' + budSVG() + branchSVG(chapterModes(focus).length) + '</div><ul class="spectrum">' + spectrum + '</ul>' +
-        '</nav>' +
-      '</div></section>' +
-      iosHintHTML() + newsStrip + warmCardHTML() + todayPanel + progressHTML(chs) +
-      '<section class="wrap home-section"><h2>Chapters</h2><ul class="chapter-list">' + rows + '</ul></section>' +
+    if (page === 'chapters') {
+      var chHtml = '<div class="wrap page"><header class="page__head"><h1>Chapters</h1><p>Every chapter from Stahl’s Essential Psychopharmacology, 5th edition, with your progress.</p></header></div>' + progressHTML(chs) + '<section class="wrap home-section"><ul class="chapter-list">' + rows + '</ul></section>' +
       '<section class="wrap home-section"><h2>Reference library</h2><div class="tools tools--lib">' +
         LIBRARY.map(function (l) { return '<a class="tool tool--lib c-' + l.css + '" href="' + l.href + '"><span class="tool__name">' + esc(l.label) + '</span><span class="tool__meta">' + esc(l.blurb) + '</span></a>'; }).join('') +
       '</div></section>' +
@@ -965,7 +967,41 @@
         '<div><h3>Test yourself on high yield</h3><p>Switch on “Hide key facts” and recall each blank before you tap it. Make a one-page PDF summary for the night before.</p></div>' +
         '<div><h3>Review a little every day</h3><p>Do the day’s due cards, sit a timed exam each week, and clear your mistakes pile. Progress stays on this device; use <a href="#backup" class="js-backup-link">Backup progress</a> in the footer to move it to another one.</p></div>' +
       '</div></section>';
+      setView('chapters', chHtml);
+      document.title = 'Chapters — ' + APP;
+      return;
+    }
+    var ft = (function () { var kk = []; DECKS.forEach(function (d) { kk = kk.concat(deckKeys(focus, d.key)); }); return tallyKeys(kk); })();
+    var contK = lastCh ? 'Continue · Chapter ' + lastCh.number : 'Start · Chapter ' + focus.number;
+    var contHref = lastCh ? last.hash : '#/c/' + focus.id + '/guide';
+    var contBtn = lastCh ? 'Continue ' + esc(lastMode ? lastMode.label.toLowerCase() : 'study') : 'Start chapter ' + focus.number;
+    var tiles = chapterModes(focus).map(function (m) {
+      return '<a class="hub hub--mode c-' + m.css + '" href="' + modeHref(focus, m) + '"><span class="hub__t"><span class="hub__dot" aria-hidden="true"></span>' + esc(m.label) + '</span><span class="hub__m">' + esc(m.blurb) + '</span></a>';
+    }).join('');
+    var lib = todayPanel.slice(todayPanel.indexOf('<div class="tools">') + 19, todayPanel.lastIndexOf('</div>'));
+    lib = lib;
+    var html =
+      '<div class="wrap home2 home2--study">' +
+        '<div class="home2__head"><p class="home2__eyebrow">Essential Psychopharmacology · 5th edition</p><h1 class="home2__h">Stahl, one chapter at a time</h1></div>' +
+        '<button type="button" class="home2__search" data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>' + esc(t('search.placeholder')) + '</span></button>' +
+      '</div>' +
+      iosHintHTML() + newsStrip +
+      '<div class="wrap home2 home2--study">' +
+        '<section class="cont" aria-label="' + esc(contK) + '"><p class="cont__k">' + esc(contK) + '</p><h2 class="cont__t"><a href="#/c/' + focus.id + '/guide">' + esc(focus.short || focus.title) + '</a></h2>' +
+          '<p class="cont__m">' + (ft.total ? ft.mastered + ' of ' + ft.total + ' cards and questions mastered · ' + (ft.total - ft.fresh) + ' started' : esc(focus.title)) + '</p>' +
+          '<div class="cont__bar" aria-hidden="true"><span style="width:' + pct(ft.mastered, ft.total || 1) + '%"></span></div>' +
+          '<a class="btn btn--solid cont__go" href="' + esc(contHref) + '">' + contBtn + '</a></section>' +
+        '<div class="duo">' +
+          '<a class="duo__card" href="#/review"><span class="duo__k">Today’s review</span><span class="duo__v"><b>' + s.due + '</b> due' + (s.newToday ? ' · <b>' + s.newToday + '</b> new' : '') + '</span></a>' +
+          '<a class="duo__card" href="#/warmup"><span class="duo__k">Daily warm-up</span><span class="duo__s">Six quick items, about five minutes</span><span class="duo__week" aria-hidden="true">' + warmWeek().map(function (x, i) { return '<span class="' + (x ? 'is-done' : '') + (weekStart() + i === today() ? ' is-today' : '') + '">' + 'MTWTFSS'.charAt(i) + '</span>'; }).join('') + '</span></a>' +
+        '</div>' +
+        '<h2 class="home2__label">In this chapter</h2><div class="hubs hubs--modes">' + tiles + '</div>' +
+        '<h2 class="home2__label">Library and practice</h2><div class="swipe">' + lib + '</div>' +
+        '<a class="home2__more" href="#/chapters">All chapters, your progress and how to study a chapter</a>' +
+      '</div>';
     setView('home', html);
+    var osb = main.querySelector('[data-open-search]');
+    if (osb) osb.addEventListener('click', function () { if (window.openSearch) window.openSearch(); });
     var iosOk = main.querySelector('#ios-hint-ok');
     if (iosOk) iosOk.addEventListener('click', function () { store.set('iosHintDone', true); var w = main.querySelector('.ios-hint-wrap'); if (w) w.remove(); });
     document.title = APP;
@@ -4605,6 +4641,16 @@
     }
   });
   suggestBox.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  /* Phones: the search field lives behind the top bar's search icon and opens full screen */
+  function isPhone() { return window.matchMedia('(max-width: 720px)').matches; }
+  function openSearch() { document.body.classList.add('search-open'); qInput.focus(); if (qInput.value.trim()) openSuggest(qInput.value); }
+  function closeSearch() { document.body.classList.remove('search-open'); closeSuggest(); }
+  window.openSearch = function () { if (isPhone()) openSearch(); else { window.scrollTo(0, 0); qInput.focus(); qInput.select(); } };
+  var searchBtn = document.getElementById('search-btn'), searchCancel = document.getElementById('search-cancel');
+  if (searchBtn) searchBtn.addEventListener('click', function () { openSearch(); });
+  if (searchCancel) searchCancel.addEventListener('click', function () { qInput.value = ''; closeSearch(); if (searchBtn) searchBtn.focus(); });
+  qInput.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('search-open')) closeSearch(); });
+  window.addEventListener('hashchange', function () { if (document.body.classList.contains('search-open')) closeSearch(); });
   suggestBox.addEventListener('click', function (e) {
     var a = e.target.closest('a'); if (!a) return;
     e.preventDefault(); closeSuggest(); qInput.blur();
@@ -4612,7 +4658,7 @@
   });
   qInput.addEventListener('blur', function () { setTimeout(closeSuggest, 120); });
   document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && !(e.target.matches && e.target.matches('input, textarea, select'))) { e.preventDefault(); qInput.focus(); qInput.select(); }
+    if (e.key === '/' && !(e.target.matches && e.target.matches('input, textarea, select'))) { e.preventDefault(); window.openSearch(); qInput.select(); }
   });
 
   /* ---------- theme: match device / light / dark (no data-theme attribute = match device) ----------
@@ -4642,7 +4688,7 @@
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
     }
-    var radios = document.querySelectorAll('input[name="theme"]');   // the Theme segment on the About page
+    var radios = document.querySelectorAll('input[name="theme"],input[name="panelTheme"]');   // the Theme segment on the About page
     for (var j = 0; j < radios.length; j++) radios[j].checked = radios[j].value === mode;
   }
   function setTheme(mode) {
@@ -4684,13 +4730,21 @@
     function build() {
       var cur = String(store.get('textSize', '100'));
       panel.setAttribute('aria-label', t('textsize.button'));
-      panel.innerHTML = '<p class="text-size-panel__title">' + esc(t('textsize.title')) + '</p><div class="seg">' + TEXT_SIZES.map(function (z, i) {
+      var th = document.documentElement.getAttribute('data-theme') || 'auto';
+      panel.innerHTML = '<div class="sheet__grip" aria-hidden="true"></div><div class="sheet__head"><h2 class="sheet__title">' + esc(t('display.title')) + '</h2><button type="button" class="btn sheet__done" data-close-panel>' + esc(t('display.done')) + '</button></div>' +
+        '<p class="text-size-panel__title">' + esc(t('textsize.title')) + '</p><div class="seg">' + TEXT_SIZES.map(function (z, i) {
         return '<label><input type="radio" name="textSize" value="' + z[0] + '"' + (cur === z[0] ? ' checked' : '') + '><span style="font-size:' + (0.82 + i * 0.1).toFixed(2) + 'rem">' + esc(t(z[1])) + '</span></label>';
-      }).join('') + '</div>' + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
+      }).join('') + '</div>' +
+        '<p class="text-size-panel__title">' + esc(t('theme.title')) + '</p><div class="seg">' + ['auto', 'light', 'dark'].map(function (m) {
+          return '<label><input type="radio" name="panelTheme" value="' + m + '"' + (th === m ? ' checked' : '') + '><span>' + esc(t('theme.' + m)) + '</span></label>';
+        }).join('') + '</div>' + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
     }
     function open() { build(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); var f = panel.querySelector('input:checked'); if (f) f.focus(); }
     function close() { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
     btn.addEventListener('click', function (e) { e.stopPropagation(); if (panel.hidden) open(); else close(); });
+    panel.addEventListener('click', function (e) { if (e.target.closest('[data-close-panel]')) { close(); btn.focus(); } });
+    panel.addEventListener('change', function (e) { if (e.target.name === 'panelTheme') setTheme(e.target.value); });
+    window.openDisplayPanel = function () { setTimeout(open, 0); };
     panel.addEventListener('change', function (e) {
       if (e.target.name === 'skin' && window.Skins) Skins.set(e.target.value);
       if (e.target.name === 'textSize') { store.set('textSize', e.target.value); applyTextSize(e.target.value); syncSizeRadios(e.target.value); }

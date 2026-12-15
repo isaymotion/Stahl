@@ -9,6 +9,18 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    version: '34.5.0',
+    date: '2026-12-15',
+    title: 'Easier navigation',
+    items: [
+      { type: 'update', text: 'Calmer top bar on phones: menu, back and forward, then Stahl, Search and Aa in one row. Search opens full screen.' },
+      { type: 'update', text: 'Aa now opens a Display sheet with text size, light or dark mode and the colour themes in one place.' },
+      { type: 'update', text: 'New tab bar: Home, Chapters, Review, Library and More (menu, What’s new, Display, backup). Board-style exam is in the library row on Home and in the menu.' },
+      { type: 'feature', text: 'A shorter home screen: search, a card to start or continue your chapter, today’s review beside the daily warm-up, the chapter’s study tools as tiles and the library as a swipe row.', href: '#/' },
+      { type: 'feature', text: 'All chapters, your progress and how to study a chapter now have their own Chapters page.', href: '#/chapters' }
+    ]
+  },
+  {
     version: '34.4.0',
     date: '2026-12-15',
     title: 'Colour themes',
