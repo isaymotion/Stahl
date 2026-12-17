@@ -9,6 +9,16 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    version: '34.7.0',
+    date: '2026-12-18',
+    title: 'Section list beside the text',
+    items: [
+      { type: 'feature', text: 'In a study guide on a tablet held sideways, the list of sections now stays beside the text even with the menu open (screens 1100 px and wider), and still marks where you are.' },
+      { type: 'feature', text: 'New choice under Aa: Section list. Choose Beside the text or Drop-down bar (the Jump to a section bar) for study guides on tablets held sideways and computers.' },
+      { type: 'feature', text: 'The Jump to a section bar now slides away while you read down and comes back when you scroll up a little. It stays put while its list is open.' }
+    ]
+  },
+  {
     version: '34.6.0',
     date: '2026-12-17',
     title: 'Save the app for offline use',

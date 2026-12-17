@@ -4715,6 +4715,16 @@
     var radios = document.querySelectorAll('input[name="aboutTextSize"]');
     for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === v;
   }
+  /* Section list placement on study guide pages (Aa panel): 'side' (default, beside the text) or 'bar' (drop-down). */
+  function applySecNav() { if (store.get('secNav', 'side') === 'bar') document.documentElement.setAttribute('data-secnav', 'bar'); else document.documentElement.removeAttribute('data-secnav'); }
+  applySecNav();
+  function secNavSeg() {
+    if (!window.matchMedia || !window.matchMedia('(min-width: 981px)').matches) return '';   // narrower screens always use the drop-down
+    var sn = store.get('secNav', 'side') === 'bar' ? 'bar' : 'side';
+    return '<p class="text-size-panel__title">' + esc(t('secnav.title')) + '</p><div class="seg">' + ['side', 'bar'].map(function (m) {
+      return '<label><input type="radio" name="secNav" value="' + m + '"' + (sn === m ? ' checked' : '') + '><span>' + esc(t('secnav.' + m)) + '</span></label>';
+    }).join('') + '</div>';
+  }
   function applyTextSize(v) {
     var ok = TEXT_SIZES.some(function (t) { return t[0] === v; });
     document.documentElement.style.fontSize = ok && v !== '100' ? v + '%' : '';
@@ -4737,7 +4747,7 @@
       }).join('') + '</div>' +
         '<p class="text-size-panel__title">' + esc(t('theme.title')) + '</p><div class="seg">' + ['auto', 'light', 'dark'].map(function (m) {
           return '<label><input type="radio" name="panelTheme" value="' + m + '"' + (th === m ? ' checked' : '') + '><span>' + esc(t('theme.' + m)) + '</span></label>';
-        }).join('') + '</div>' + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
+        }).join('') + '</div>' + secNavSeg() + (window.Skins ? Skins.pickerHTML(t('skin.title')) : '');
     }
     function open() { build(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); var f = panel.querySelector('input:checked'); if (f) f.focus(); }
     function close() { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
@@ -4745,6 +4755,7 @@
     panel.addEventListener('click', function (e) { if (e.target.closest('[data-close-panel]')) { close(); btn.focus(); } });
     panel.addEventListener('change', function (e) { if (e.target.name === 'panelTheme') setTheme(e.target.value); });
     window.openDisplayPanel = function () { setTimeout(open, 0); };
+    panel.addEventListener('change', function (e) { if (e.target.name === 'secNav') { if (e.target.value === 'bar') store.set('secNav', 'bar'); else store.del('secNav'); applySecNav(); } });
     panel.addEventListener('change', function (e) {
       if (e.target.name === 'skin' && window.Skins) Skins.set(e.target.value);
       if (e.target.name === 'textSize') { store.set('textSize', e.target.value); applyTextSize(e.target.value); syncSizeRadios(e.target.value); }
@@ -5027,7 +5038,7 @@
     var body = document.body, lastY = 0, down = 0, up = 0, ticking = false, fieldFocus = false, holdUntil = 0;
     function barShown() { return window.getComputedStyle(bar).display !== 'none'; }
     function show() { if (body.classList.contains('tabbar-hidden')) body.classList.remove('tabbar-hidden'); }
-    function hide() { if (barShown() && !body.classList.contains('tabbar-hidden')) body.classList.add('tabbar-hidden'); }
+    function hide() { if (!body.classList.contains('tabbar-hidden')) body.classList.add('tabbar-hidden'); }   /* set at every width: the study guide's drop-down keys off it too */
     function isField(el) { return !!(el && el.matches && el.matches('input, textarea, select, [contenteditable="true"]')); }
     function mustShow(y) {
       var doc = document.documentElement, h = Math.max(doc.scrollHeight, body.scrollHeight);
