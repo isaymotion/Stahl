@@ -33,6 +33,7 @@ A chapter-by-chapter study app for psychiatry residents, built from *Stahl's Ess
 - **Practice engine** (24.0.0): mark how sure you are on each board question (confident misses are flagged and reviewed first), a **Topics and weak spots** map that scores you on 28 cross-chapter topics, topic practice that mixes chapters, and exams built from topics or from your mistakes.
 - **Text size**: tap Aa in the top bar for smaller, larger or largest text (saved on the device).
 - **Theme**: the theme button cycles match device, light and dark (also on the About page, with language and text size). The app follows the phone's setting until you choose.
+- **How to Use** (menu > How to Use): short guides to each part of the app, with a guided tour on the real screens. The words and steps are in `data/howto.js`; `js/tour.js` is the shared engine and is the same file in every app.
 - **About** page (menu > App > About): version, settings (language, theme, text size) and tips. The Tagalog interface strings are a draft.
 
 Progress (review schedule, mistakes, exams, bookmarks, settings) is saved in the browser on each device.

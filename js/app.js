@@ -378,6 +378,7 @@
       case 'glossary': return renderGlossary(p[1]);
       case 'helpers': return p[1] ? renderHelper(p[1]) : renderHelpers();
       case 'teach': return p[1] === 'run' ? renderTeachRun() : renderTeachSetup();
+      case 'how-to-use': setView('how-to-use', HowTo.page(p[1])); document.title = 'How to Use — ' + APP; return;   // js/tour.js + data/howto.js
       case 'whats-new': return renderNews();
       case 'about': return renderAbout();
       case 'c':
@@ -444,6 +445,7 @@
       reason: 'M3 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0z M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0z M17 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0z M6.6 7.4l3.8 3.2 M13.6 13.4l3.8 3.2',
       save: 'M12 3v11m0 0l-4-4m4 4l4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3',
       info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 11v6 M12 7.5v.5',
+      help: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8 M12 16.8v.2',
       external: 'M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'
     }[name];
     return '<svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -491,6 +493,7 @@
       '</ul></div>' +
       '<div class="nav-group"><p class="nav-label">' + esc(t('nav.app')) + '</p><ul>' +
         item('#/backup', 'backup', 'nav.backup', 'save') +
+        item('#/how-to-use', 'how-to-use', 'nav.howto', 'help') +
         item('#/whats-new', 'whats-new', 'nav.whatsNew', 'news', 'news-nav') +
         item('#/about', 'about', 'nav.about', 'info') +
       '</ul></div>';
@@ -763,6 +766,7 @@
   function recentSkip(h) { return !h || h === '#' || h === '#/' || /^#\/(home|search)(\/|$)/.test(h); }
   function recentEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function recordRecent() {
+    if (window.HowTo && (HowTo.running() || /^#\/how-to-use/.test(location.hash))) return;
     var h = recentKey(location.hash);
     if (recentSkip(h)) return;
     var head = null;   // first heading that is actually on screen (some apps keep hidden views in the page)
@@ -4462,6 +4466,7 @@
   /* ---------- search ---------- */
   var INDEX = null;
   var KIND = {
+    howto: { label: 'Guide', css: 'guide' },
     guide: { label: 'Study guide', css: 'guide' },
     hy: { label: 'High yield', css: 'hy' },
     mech: { label: 'Mechanism card', css: 'mech' },
@@ -4511,6 +4516,7 @@
     (SP.drugFamilies || []).forEach(function (f) { var ds = famDrugs(f); if (ds.length) INDEX.push({ ch: null, kind: 'cheat', title: f.label + ' cheat sheet', text: plain([f.groups.join(' '), ds.map(function (d) { return d.name; }).join(' ')].join(' ')), href: '#/cheat/' + f.id }); });
     diagramIndex().forEach(function (e) { INDEX.push(e); });
     (SP.monitoring || []).forEach(function (m) { INDEX.push({ ch: null, kind: 'monitoring', title: m.name + ' monitoring', text: plain([m.intro || '', (m.rows || []).map(function (r) { return r.param; }).join(', '), (m.bookWhy || []).map(function (w) { return w.text; }).join(' ')].join(' ')), href: '#/monitoring/' + m.id }); });
+    if (window.HowTo) HowTo.searchEntries().forEach(function (e) { INDEX.push({ ch: null, kind: 'howto', src: 'How to Use', title: e.title, text: e.text, href: e.href }); });
     INDEX.forEach(function (e) { e.lc = e.text.toLowerCase(); e.lt = e.title.toLowerCase(); });
   }
   function terms(q) { return q.toLowerCase().replace(/[^\p{L}\p{N}\-\s.]/gu, ' ').split(/\s+/).filter(function (t) { return t.length > 0; }); }
