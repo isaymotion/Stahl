@@ -9,6 +9,15 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    version: '34.11.1',
+    date: '2026-12-25',
+    title: 'Tidier cards on phones',
+    items: [
+      { type: 'correction', text: 'On phones, the labels at the top of a card (such as the topic and “Missed 1 time, confident” in Mistakes) no longer run into each other.' },
+      { type: 'correction', text: 'Removed the large empty space near the top of the Chapters page, and an old line on the Drugs page that said more chapters were still to come.' }
+    ]
+  },
+  {
     version: '34.11.0',
     date: '2026-12-24',
     title: 'Listen to study guides and high-yield pages',

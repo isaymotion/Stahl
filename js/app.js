@@ -964,7 +964,7 @@
     }).join('');
 
     if (page === 'chapters') {
-      var chHtml = '<div class="wrap page"><header class="page__head"><h1>Chapters</h1><p>Every chapter from Stahl’s Essential Psychopharmacology, 5th edition, with your progress.</p></header></div>' + progressHTML(chs) + '<section class="wrap home-section"><ul class="chapter-list">' + rows + '</ul></section>' +
+      var chHtml = '<div class="wrap page page--lead"><header class="page__head"><h1>Chapters</h1><p>Every chapter from Stahl’s Essential Psychopharmacology, 5th edition, with your progress.</p></header></div>' + progressHTML(chs) + '<section class="wrap home-section"><ul class="chapter-list">' + rows + '</ul></section>' +
       '<section class="wrap home-section"><h2>Reference library</h2><div class="tools tools--lib">' +
         LIBRARY.map(function (l) { return '<a class="tool tool--lib c-' + l.css + '" href="' + l.href + '"><span class="tool__name">' + esc(l.label) + '</span><span class="tool__meta">' + esc(l.blurb) + '</span></a>'; }).join('') +
       '</div></section>' +
@@ -3667,7 +3667,7 @@
     var fams = (SP.drugFamilies || []).filter(function (f) { return f.groups.some(function (g) { return drugs.some(function (d) { return d.group === g; }); }); });
     if (prefs.g !== 'all' && !fams.some(function (f) { return f.id === prefs.g; })) prefs.g = 'all';
     var tUsed = {}; drugs.forEach(function (d) { (d.targets || []).forEach(function (t) { tUsed[t.t] = 1; }); });
-    var html = '<div class="wrap page">' + libHead(null, null, 'Drug database', plural(drugs.length, 'agent') + ' so far, each with mechanism, binding profile, uses, side effects and pearls, linked to the chapters that discuss it. Entries grow as chapters are added.') +
+    var html = '<div class="wrap page">' + libHead(null, null, 'Drug database', plural(drugs.length, 'agent') + ', each with mechanism, binding profile, uses, side effects and pearls, linked to the chapters that discuss it.') +
       (drugs.length ? '<div class="lib-tools"><label class="gloss__search"><span class="sr-only">Filter drugs</span><input type="search" id="dq" placeholder="Filter by name, brand or class" value="' + esc(prefs.q) + '" autocomplete="off"></label>' +
         '<label class="select"><span>Drug type</span><select id="dg"><option value="all">All types</option>' + fams.map(function (f) { return '<option value="' + f.id + '"' + (prefs.g === f.id ? ' selected' : '') + '>' + esc(f.label) + '</option>'; }).join('') + '</select></label>' +
         '<label class="select"><span>Acts at</span><select id="dt"><option value="all">Any target</option>' + Object.keys(tUsed).sort(function (a, b) { return targetName(a).localeCompare(targetName(b)); }).map(function (t) { return '<option value="' + esc(t) + '"' + (prefs.t === t ? ' selected' : '') + '>' + esc(targetName(t)) + '</option>'; }).join('') + '</select></label>' +

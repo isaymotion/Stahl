@@ -2214,3 +2214,12 @@ body.tabbar-hidden .toc-mobile:not(:focus-within):not(:has(details[open])) { tra
 .listen-btn svg { flex: none; }
 .g-present .listen-btn span { font: inherit; color: inherit; }
 @media print { .listen-btn { display: none; } }
+
+/* 34.11.1: Chapters page intro sits close to Your progress; card labels wrap instead of overlapping on phones */
+.page--lead { padding-bottom: 0; }
+.page--lead + .home-section { padding-top: 12px; }
+@media (max-width: 599px) {
+  .face__top { flex-wrap: wrap; gap: 4px 12px; }
+  .face__top > .face__topic { order: 9; flex: 0 1 auto; margin-right: auto; }
+  .face__src { margin-left: 0; }
+}
