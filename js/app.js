@@ -1146,7 +1146,7 @@
         pt.sections.map(function (s) {
           n++;
           var bk = 'g:' + ch.id + '/' + s.id;
-          return '<section class="g-sec" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><div class="g-sec__head"><h3 id="' + s.id + '-h"><span class="g-n">' + ch.number + '.' + n + '</span><span>' + esc(s.title) + '</span></h3>' +
+          return '<section class="g-sec" id="' + s.id + '" aria-labelledby="' + s.id + '-h"><div class="g-sec__head"><h3 id="' + s.id + '-h"><span class="g-n">' + ch.number + '.' + n + '</span><span>' + esc(s.title) + '</span></h3>' + (SP._app.presentBtn ? SP._app.presentBtn(ch, s) : '') +
             bookmarkBtn(bk, '#/c/' + ch.id + '/guide/' + s.id, s.title, 'Chapter ' + ch.number + ' study guide') + '</div>' +
             (s.pages ? '<p class="g-pages">Book p' + (String(s.pages).match(/[–-]/) ? 'p' : '') + '. ' + esc(s.pages) + '</p>' : '') +
             s.blocks.map(function (b, i) { return blockHTML(b, s.id + '--' + i); }).join('') +
@@ -5031,7 +5031,7 @@
 
   /* What js/present.js needs. `present` says which guide blocks each length shows ("callout:kind" for boxes). */
   SP._app = {
-    store: store, esc: esc, fmt: fmt, plain: plain, plural: plural, LETTERS: LETTERS, setView: setView, view: view, main: main,
+    store: store, esc: esc, fmt: fmt, plain: plain, plural: plural, LETTERS: LETTERS, setView: setView, route: route, view: view, main: main,
     APP: APP, BOOK: BOOK, ATTRIBUTION: ATTRIBUTION, blockHTML: blockHTML,
     present: {
       sub: true,
