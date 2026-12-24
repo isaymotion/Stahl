@@ -9,6 +9,15 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    version: '34.9.0',
+    date: '2026-12-24',
+    title: 'Present mode: any chapter as slides',
+    items: [
+      { type: 'feature', text: 'Open a chapter’s study guide and tap “Present”. The chapter becomes full-screen slides: mechanisms step by step, comparisons, tables and live diagrams, then facts to recall and board questions. Updates since the book are marked.', href: '#/c/ch04/present', link: 'Try it with Chapter 4' },
+      { type: 'feature', text: 'Choose Short, Standard or Full on the first slide, and tick the parts of the chapter to include. Space shows the next answer or slide, the arrow keys move, S lists the slides, N shows the presenter’s notes, F fills the screen. On a phone, swipe.' }
+    ]
+  },
+  {
     version: '34.8.0',
     date: '2026-12-24',
     title: 'How to Use, with a guided tour',
