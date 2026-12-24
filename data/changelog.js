@@ -9,6 +9,15 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    version: '34.11.0',
+    date: '2026-12-24',
+    title: 'Listen to study guides and high-yield pages',
+    items: [
+      { type: 'feature', text: 'Tap Listen at the top of any study guide or high-yield page to hear it read aloud. You can pause, go back a little, jump between sections and change the speed.', href: '#/c/ch09/guide', link: 'Try Chapter 9' },
+      { type: 'feature', text: 'Two voices: your device’s own voice, which works offline, or Isabella, a natural British voice that needs internet. Choose in the menu under Read-aloud voice. Isabella is ready for Chapter 9 only for now; other chapters use the device voice.' }
+    ]
+  },
+  {
     version: '34.10.0',
     date: '2026-12-24',
     title: 'Present mode: presenter window, single sections and PowerPoint',

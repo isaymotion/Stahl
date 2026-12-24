@@ -58,6 +58,18 @@ window.HOWTO = {
       ]
     },
     {
+      id: 'listen', title: 'Listen to a chapter', summary: 'Hear study guides and high-yield pages',
+      body: [
+        'Tap **Listen** at the top of any study guide or high-yield page. A small player opens at the bottom, and keeps going while you look at other pages.',
+        'In the player you can pause, go back a little, or skip to the next section. Tap the section name to choose another section. Tables and diagrams are not read out; the voice tells you to look at the screen.',
+        'To change the voice or speed, tap **Voice** in the player, or open the menu and tap **Read-aloud voice**. **Device voice** works offline. **Isabella** sounds more natural but needs internet, about 0.5 MB for each section.',
+        { note: 'Isabella is ready for Chapter 9 only for now. Everywhere else, the device voice reads instead.' }
+      ],
+      tour: [
+        { optional: true, at: '#/c/ch09/guide', target: '.listen-btn', title: 'Listen to the chapter', text: 'Reads this study guide aloud, section by section. High-yield pages have the same button.' }
+      ]
+    },
+    {
       id: 'teach', title: 'Teach with it', summary: 'Teaching mode and printable summaries',
       body: ['**Present**, at the top of every study guide, turns the chapter into slides. Choose the length and the parts to include on the first slide. Tap **Notes** for what to say. On a computer, **Presenter window** puts your notes on the laptop and only the slides on the projector.', 'To present a short topic, tap the small screen button beside a section title. **Save as PowerPoint**, on the first slide, gives you a file you can edit.', '**Teaching mode**, in the menu under For educators, shows cards and questions for a group.', 'Every chapter’s high-yield page can be saved as a PDF. **All high-yield** in the same part of the menu covers several chapters in one file.'],
       tour: [

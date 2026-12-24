@@ -506,6 +506,7 @@
     }
     html += '<div class="nav-group nav-group--more"><ul>' +
       '<li><button type="button" class="nav-item" data-more="display"><span class="nav-item__aa" aria-hidden="true">A<small>A</small></span><span>' + esc(t('more.display')) + '</span></button></li>' +
+      (window.IsabellaVoice ? '<li><button type="button" class="nav-item" data-more="voice"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500z M15 9a4.200 4.200 0 0 1 0 6 M17.600 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(t('more.voice')) + '</span></button></li>' : '') +
       '<li><button type="button" class="nav-item" data-more="backup"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(t('more.backup')) + '</span></button></li>' +
       '</ul></div>';
     body.innerHTML = html;
@@ -1155,7 +1156,7 @@
     }).join('');
     var g = ch.guide;
     var intro = '<p class="reading__intro">' + fmt(g.intro) + '</p>' +
-      '<p class="g-present"><a class="btn btn--solid" href="#/c/' + ch.id + '/present">Present</a><span>This chapter as slides, for a report or a teaching session.</span></p>' +
+      '<p class="g-present"><a class="btn btn--solid" href="#/c/' + ch.id + '/present">Present</a>' + (SP._app.listenBtn ? SP._app.listenBtn(ch, 'guide') : '') + '<span>Present shows this chapter as slides, for a report or a teaching session.</span></p>' +
       (g.objectives ? '<div class="objectives"><h2>By the end of this chapter you should be able to</h2><ul>' + g.objectives.map(function (o) { return '<li>' + fmt(o) + '</li>'; }).join('') + '</ul></div>' : '');
     var html = chapterHead(ch, 'guide') +
       '<div class="wrap guide">' +
@@ -1221,7 +1222,7 @@
       '<div class="wrap hy-page' + (quiz ? ' quiz-on' : '') + '">' +
         '<div class="hy-tools"><label class="switch"><input type="checkbox" id="hy-quiz"' + (quiz ? ' checked' : '') + '> Hide key facts</label>' +
         '<p>With key facts hidden, each bold fact becomes a blank. Say the answer, then tap the blank to check.</p>' +
-        '<a class="btn hy-tools__print" href="#/c/' + ch.id + '/handout">Create PDF</a><a class="btn" href="#/teach" id="hy-teach">Present</a></div>' +
+        '<a class="btn hy-tools__print" href="#/c/' + ch.id + '/handout">Create PDF</a><a class="btn" href="#/teach" id="hy-teach">Present</a>' + (SP._app.listenBtn ? SP._app.listenBtn(ch, 'high-yield') : '') + '</div>' +
         '<div class="hy-grid">' + topics + '</div>' +
       '</div>';
     setView(key, html, focusTarget);
@@ -5032,7 +5033,7 @@
   /* What js/present.js needs. `present` says which guide blocks each length shows ("callout:kind" for boxes). */
   SP._app = {
     store: store, esc: esc, fmt: fmt, plain: plain, plural: plural, LETTERS: LETTERS, setView: setView, route: route, view: view, main: main,
-    APP: APP, BOOK: BOOK, ATTRIBUTION: ATTRIBUTION, blockHTML: blockHTML,
+    APP: APP, BOOK: BOOK, ATTRIBUTION: ATTRIBUTION, blockHTML: blockHTML, chapter: chapter,
     present: {
       sub: true,
       short: ['flow', 'compare', 'diagram', 'callout:key'],

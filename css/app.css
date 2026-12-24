@@ -2208,3 +2208,9 @@ body.tabbar-hidden .toc-mobile:not(:focus-within):not(:has(details[open])) { tra
 .g-present { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 18px; }
 .g-present span { font: 500 .86rem/1.35 var(--sans); color: var(--ink-3); }
 @media print { .g-present { display: none; } }
+
+/* ---------- Listen button (js/listen.js; the player bar brings its own styles) ---------- */
+.listen-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.listen-btn svg { flex: none; }
+.g-present .listen-btn span { font: inherit; color: inherit; }
+@media print { .listen-btn { display: none; } }
