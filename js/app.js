@@ -5033,6 +5033,7 @@
 
   /* What js/present.js needs. `present` says which guide blocks each length shows ("callout:kind" for boxes). */
   SP._app = {
+    buildNav: buildNav,   // js/listen.js adds the voice entry to the menu
     store: store, esc: esc, fmt: fmt, plain: plain, plural: plural, LETTERS: LETTERS, setView: setView, route: route, view: view, main: main,
     APP: APP, BOOK: BOOK, ATTRIBUTION: ATTRIBUTION, blockHTML: blockHTML, chapter: chapter,
     present: {
@@ -5049,6 +5050,7 @@
     indexTopics();
     updateNavBadges();
     route();
+    window.SP._app.ready = true;   // chapters are in and the first page is drawn
     setTopVar();
   }).catch(function (err) {
     main.innerHTML = '<div class="wrap empty" style="margin-top:48px"><h2>Chapter data did not load</h2><p>' + esc(err.message) + '. Check that every file listed in data/chapters.js exists in the repository.</p></div>';

@@ -34,9 +34,17 @@
     }
     return t;
   }
-  A.voiceTrack = track;   // also used by the recording tool
-  var V = window.IsabellaVoice, cur = {};
-  if (!V) return;          // offline on a first visit: no player, no button
+  /* The player is loaded from here, not from index.html, so a slow or missing player never holds up the app.
+     Offline on a first visit it never arrives, and nothing below runs. */
+  if (window.IsabellaVoice) return start(window.IsabellaVoice);
+  var tag = document.createElement('script');
+  tag.src = 'https://isaymotion.github.io/isabella-voice/voice.js';
+  tag.onload = function () { if (window.IsabellaVoice) start(window.IsabellaVoice); };
+  document.head.appendChild(tag);
+
+  function start(V) {
+  var cur = {};
+  A.voiceTrack = track;   // for the recording tools, which wait for it: set only once the player is in
   V.init({ app: 'stahl', get: A.store.get, set: A.store.set, tabbar: '.tabbar' });
   var ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M15 9a4.200 4.200 0 0 1 0 6M17.600 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"/></svg>';
   function label(key) { return cur.key !== key ? 'Listen' : cur.playing ? 'Pause' : 'Resume'; }
@@ -53,4 +61,12 @@
     if (b) { var k = b.getAttribute('data-listen').split('/'); V.toggle(track(A.chapter(k[0]), k[1])); }
     if (e.target.closest('[data-more="voice"]')) setTimeout(V.settings, 0);
   });
+  /* The page and the menu may have been drawn before the player arrived. If not, the app adds both itself,
+     and A.chapter() must not be called yet: it would keep an empty copy of every chapter. */
+  if (!A.ready) return;
+  A.buildNav();
+  var m = /^#\/c\/([^\/]+)\/(guide|high-yield)/.exec(location.hash), ch = m && A.chapter(m[1]), at = null;
+  if (ch) ({ guide: ['.g-present a'], 'high-yield': ['#hy-teach'] })[m[2]].forEach(function (q) { at = at || document.querySelector('main ' + q); });
+  if (at && !document.querySelector('main .listen-btn')) at.insertAdjacentHTML('afterend', A.listenBtn(ch, m[2]));
+  }
 })();

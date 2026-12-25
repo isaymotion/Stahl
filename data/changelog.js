@@ -9,6 +9,14 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    version: '34.11.3',
+    date: '2026-12-25',
+    title: 'Opens without waiting for the voice player',
+    items: [
+      { type: 'update', text: 'The app no longer waits for the read-aloud player when it opens, so a slow connection does not hold it up. Listen works as before.' }
+    ]
+  },
+  {
     version: '34.11.2',
     date: '2026-12-25',
     title: 'Two fixes: full screen, and decimals read aloud',
