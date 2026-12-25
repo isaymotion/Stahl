@@ -9,6 +9,15 @@
    and "Latest version <Month YYYY>" in the footer (index.html), data/app-meta.js and README.md. */
 window.APP_CHANGELOG = [
   {
+    version: '34.11.2',
+    date: '2026-12-25',
+    title: 'Two fixes: full screen, and decimals read aloud',
+    items: [
+      { type: 'correction', text: 'Full screen now stays on when you exit Present mode or Teach. Before, leaving a talk could also close the app’s own full screen view.' },
+      { type: 'correction', text: 'Listen with the device voice now reads lines with decimals, such as 0.5 mg, clearly. Before, it could run the words in front of the number together. The recorded Isabella voice was not affected.' }
+    ]
+  },
+  {
     version: '34.11.1',
     date: '2026-12-25',
     title: 'Tidier cards on phones',

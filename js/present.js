@@ -150,7 +150,9 @@
 
   /* ---------- the deck ---------- */
   function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function focusView() { return document.documentElement.classList.contains('focus-mode'); }
   function toggleFs() {
+    if (focusView()) return;   // the app's own full screen view is on: leaving it here would throw the reader out
     var d = document.documentElement, f = isFs() ? (document.exitFullscreen || document.webkitExitFullscreen) : (d.requestFullscreen || d.webkitRequestFullscreen);
     try { var r = f && f.call(isFs() ? document : d); if (r && r.catch) r.catch(function () {}); } catch (e) { /* not available, e.g. iPhone */ }
   }
@@ -200,7 +202,7 @@
         '<div class="pm__prog"><span style="width:' + ((i + 1) / slides.length * 100) + '%"></span></div>' +
         '<div class="pm__bar"><span class="pm__l"><button type="button" class="btn" data-pm="exit">Exit</button><button type="button" class="btn" data-pm="list" aria-expanded="' + list + '">Slides</button></span>' +
           '<span class="pm__c"><button type="button" class="btn" data-pm="prev" aria-label="Previous slide"' + (i ? '' : ' disabled') + '>‹</button><span class="pm__n" aria-live="polite">' + (i + 1) + ' / ' + slides.length + '</span><button type="button" class="btn btn--solid" data-pm="next" aria-label="Next">›</button></span>' +
-          '<span class="pm__r"><span class="pm__clock" title="Time since you left the first slide"></span><button type="button" class="btn" data-pm="notes" aria-pressed="' + notes + '">Notes</button>' + (canPw ? '<button type="button" class="btn pm__fs" data-pm="pw" aria-pressed="' + !!pw + '">Presenter</button>' : '') + (canFs ? '<button type="button" class="btn pm__fs" data-pm="full">' + (isFs() ? 'Exit full screen' : 'Full screen') + '</button>' : '') + '</span></div>' +
+          '<span class="pm__r"><span class="pm__clock" title="Time since you left the first slide"></span><button type="button" class="btn" data-pm="notes" aria-pressed="' + notes + '">Notes</button>' + (canPw ? '<button type="button" class="btn pm__fs" data-pm="pw" aria-pressed="' + !!pw + '">Presenter</button>' : '') + (canFs && !focusView() ? '<button type="button" class="btn pm__fs" data-pm="full">' + (isFs() ? 'Exit full screen' : 'Full screen') + '</button>' : '') + '</span></div>' +
         (list ? listHTML() : '') + (black ? '<div class="pm-black" data-pm="black" role="button" tabindex="0" aria-label="Screen is black. Press B to return."></div>' : '');
       if (!keep) shown = 0;
       reveal(shown); fit(); tick();

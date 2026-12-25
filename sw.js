@@ -2,7 +2,7 @@
    Cache names MUST start with this app's PREFIX: all isaymotion apps share one origin and one cache storage,
    so activate deletes only this app's own old caches. */
 const PREFIX = 'stahl-companion-';
-const VERSION = PREFIX + '34.11.1';
+const VERSION = PREFIX + '34.11.2';
 const CORE = ['./data/howto.js', './js/tour.js', './js/offline.js', './offline-files.json', 
   './', './index.html', './css/app.css', './css/present.css', './js/app.js', './js/skins.js', './js/reason.js', './js/listen.js', './js/present.js', './js/present-pptx.js', './js/diagrams.js', './js/pdf.js', './js/pdf-fonts.js',
   './data/app-meta.js', './data/changelog.js', './data/hospital.js', './data/strings.js', './data/chapters.js',
